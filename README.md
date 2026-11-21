@@ -1,7 +1,3 @@
-<div align="right">
-<a href="https://jonghun9982-crypto.github.io/ledger-mockup/">Live</a>
-</div>
-
 # 통장 번역기 시안
 
 통장 PDF를 올려 거래 내역을 카드·말풍선·사전으로 보는 미니 웹앱 시안 (아이폰 홈 화면 앱 지원)
