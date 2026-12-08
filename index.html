@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#f4efe3">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; worker-src 'self' blob:; media-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.googletagmanager.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com https://lh3.googleusercontent.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; frame-src https://my-sleep-sync-8340c.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self' blob:; media-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
 <title>통장 번역기</title>
@@ -914,7 +914,7 @@ html,body,button,a,label,.sticker{touch-action:manipulation}
   </div>
   <details class="gaset"><summary>분석 설정</summary><div class="gabox">
     <label class="gaopt" for="gaOpt"><span><b>내 기기 분석 제외</b><small>켜 두면 이 기기의 사용 기록은 통계에서 빠져요</small></span><input id="gaOpt" type="checkbox" role="switch"></label>
-    <p>앱 개선을 위해 Google Analytics로 화면 방문과 버튼 사용 횟수만 세요. 이때 쿠키를 써요. 통장·카드 내역과 사전은 보내지 않고, 광고에도 쓰지 않아요. 내역은 지금처럼 이 기기에만 저장돼요.</p>
+    <p>앱 개선을 위해 Google Analytics로 화면 방문과 버튼 사용 횟수만 세요. 이때 쿠키를 써요. 통장·카드 내역과 사전은 보내지 않고, 광고에도 쓰지 않아요. 내역은 이 기기에 저장되고, 클라우드 백업에 로그인한 경우에만 내 계정 칸에 백업돼요.</p>
   </div></details>
 
   </div>
@@ -957,6 +957,7 @@ html,body,button,a,label,.sticker{touch-action:manipulation}
   <section class="sheet wsheet" id="c-wsheet" role="dialog" aria-modal="true" aria-labelledby="c-wtitle" hidden>
     <h3 id="c-wtitle">이 폰에서 다 지울까요?</h3>
     <p class="sheet-sub">읽은 거래, 내 사전, 스티커가 이 폰에서 모두 지워져요. 되돌릴 수 없어요.</p>
+    <p class="sheet-sub" id="c-wcloud" hidden>클라우드 백업은 지우지 않고 남겨 둬요. 이 폰은 로그아웃돼요.</p>
     <div class="sheet-btns"><button class="txtbtn" id="c-wno">취소</button><button class="sticker wdel" id="c-wyes" style="--r:-2deg">다 지우기</button></div>
   </section>
   <section class="clear" id="clear" aria-live="polite">
@@ -1337,7 +1338,8 @@ window.LDB=(()=>{
     if(D&&saved&&saved.shop&&saved.bank){ D.shop.splice(0,D.shop.length,...saved.shop); D.bank.splice(0,D.bank.length,...saved.bank); try{ window.__renderDict&&window.__renderDict(); }catch(e){} }
     last=dictJSON(); loaded=true;
   }
-  return {get,set,allTx,putTx,wipe,saveDict,loadDict,isMem:()=>useMem};
+  const delTx=fps=>run("tx","readwrite",(s,m)=>{ fps.forEach(f=>s?s.delete(f):m.delete(f)); return null; }); // 클라우드 백업: 다른 기기에서 지운 거래 반영
+  return {get,set,allTx,putTx,delTx,wipe,saveDict,loadDict,isMem:()=>useMem};
 })();
 
 </script>
@@ -3037,5 +3039,7 @@ window.__bubbleWordRenamed=(old,v)=>{ try{ bubbleRename(old,v,""); }catch(e){} }
   show(location.hash.slice(1)||'card');
 })();
 </script>
+<script src="cloudsync.js"></script>
+<script src="ledger-cloud.js"></script>
 </body>
 </html>
