@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#f4efe3">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; media-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; worker-src 'self' blob:; media-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
 <title>통장 번역기</title>
@@ -870,6 +870,20 @@ html,body,button,a,label,.sticker{touch-action:manipulation}
 #app-glance .gl2{outline:none;border-radius:10px} #app-glance .gl2:focus-visible{outline:3px solid var(--stampblue);outline-offset:2px}
 
 </style>
+<style>
+/* 분석 설정 (접힘) */
+#app-card .gaset{margin-top:6px;text-align:center}
+#app-card .gaset>summary{list-style:none;display:inline-block;cursor:pointer;font-size:13px;font-weight:700;color:var(--grey);text-decoration:underline;text-decoration-thickness:1px;min-height:40px;line-height:40px;padding:0 8px}
+#app-card .gaset>summary::-webkit-details-marker{display:none}
+#app-card .gaset .gabox{text-align:left;background:var(--card);border:2.5px solid var(--ink);border-radius:14px;padding:12px 14px;box-shadow:3px 3px 0 var(--ink);margin-top:2px}
+#app-card .gaopt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+#app-card .gaopt b{display:block;font-size:14px;font-weight:800}#app-card .gaopt small{display:block;font-size:12px;font-weight:600;color:var(--grey);line-height:1.4}
+#app-card .gaopt input{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;border-radius:15px;background:#d9d3c4;border:2.5px solid var(--ink);position:relative;margin:0}
+#app-card .gaopt input::after{content:'';position:absolute;top:1.5px;left:1.5px;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--ink);transition:transform .2s}
+#app-card .gaopt input:checked{background:var(--mint)}#app-card .gaopt input:checked::after{transform:translateX(20px)}
+#app-card .gaset p{font-size:12px;font-weight:600;color:var(--grey);line-height:1.5;margin-top:6px}
+</style>
+<script src="ga.js"></script>
 </head>
 <body>
 <main id="app-card">
@@ -898,6 +912,10 @@ html,body,button,a,label,.sticker{touch-action:manipulation}
     <button class="txtbtn sub" id="c-wipe" hidden aria-haspopup="dialog">이 폰에서 다 지우기</button>
     <input type="file" id="c-file" class="vh" accept="application/pdf,.pdf" tabindex="-1" aria-hidden="true">
   </div>
+  <details class="gaset"><summary>분석 설정</summary><div class="gabox">
+    <label class="gaopt" for="gaOpt"><span><b>내 기기 분석 제외</b><small>켜 두면 이 기기의 사용 기록은 통계에서 빠져요</small></span><input id="gaOpt" type="checkbox" role="switch"></label>
+    <p>앱 개선을 위해 Google Analytics로 화면 방문과 버튼 사용 횟수만 세요. 이때 쿠키를 써요. 통장·카드 내역과 사전은 보내지 않고, 광고에도 쓰지 않아요. 내역은 지금처럼 이 기기에만 저장돼요.</p>
+  </div></details>
 
   </div>
   <div class="dim" id="dim"></div>
