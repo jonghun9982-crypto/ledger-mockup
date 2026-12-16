@@ -31,6 +31,7 @@ function sheetsOpen(){return ['c-psheet','c-pwsheet','c-esheet','c-wsheet'].some
 try{if(sessionStorage.getItem('tj.cloud.loaded')){sessionStorage.removeItem('tj.cloud.loaded');setTimeout(function(){CloudSync.showBar('다른 기기에서 바뀐 내용을 받았어요','확인',function(){})},600)}}catch(e){}
 CloudSync.init({app:'ledger',title:'통장 번역기',
  what:'내 사전과 스티커',
+ lineFlow:function(){return document.getElementById('cloudSync')},   // 상태 한 줄은 백업 칸 바로 아래에 (겹치지 않게)
  note:'내 사전·스티커·넣은 통장 요약(은행·기간·잔액)이 맞춰져요. PDF 원본·비밀번호·예금주 이름은 올리지 않아요.',
  theme:{bg:'var(--card)',fg:'var(--ink)',sub:'var(--grey)',line:'var(--ink)',accent:'var(--ink)',acfg:'#fff',on:'var(--green)',off:'#cfc8b8'},
  start:{title:'통장 번역기',mark:'📒',

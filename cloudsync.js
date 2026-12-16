@@ -88,7 +88,7 @@ async function sync(opt){opt=opt||{};if(!user||!cloud||mock)return;if(running){a
    if(!confirm('다른 기기에서 '+lost.length+'개 항목이 지워졌어요. 이 기기에서도 지울까요?\n\n[취소]를 누르면 이 기기의 기록을 클라우드에 다시 올려요.')){M=merge3(new Map(),L,C,O.resolve);gone=[]}}
   if(!sameMap(M,L)&&defer){   // 화면 반영은 입력이 끝난 뒤에 (그동안 받은 내용은 클라우드에 그대로 있어요)
    var Mv=new Map(B||[]);M.forEach(function(v,k){if(L.has(k))Mv.set(k,L.get(k))});   // 지난 기준에 이 기기 항목만 갱신 (받은 항목·이 기기에서 지운 항목은 나중에 반영)
-   var opsD=[];L.forEach(function(v,k){if(C.get(k)!==v&&(!B||B.get(k)!==fp(v)||!C.has(k)))opsD.push(['set',k,v])});   // 이 기기에서 바뀐 것만 올림 (다른 기기가 고친 내용은 덮지 않음)
+   var opsD=[];L.forEach(function(v,k){if(C.get(k)!==v&&(!C.has(k)||(B&&B.get(k)!==fp(v)&&B.get(k)===fp(C.get(k)))))opsD.push(['set',k,v])});   // 이 기기에서 바뀐 것만 올림 (다른 기기가 고친 내용은 덮지 않음)
    for(var j=0;j<opsD.length;j+=400){var bd=F.fs.writeBatch(db);opsD.slice(j,j+400).forEach(function(o){bd.set(F.fs.doc(col(),docId(o[1])),{k:o[1],d:o[2],u:F.fs.serverTimestamp()})});await bd.commit()}
    baseSet(Mv);deferLater();pendSoon()}
   else{
@@ -114,13 +114,14 @@ function changed(){if(applying||!user||mock)return;schedule();pendSoon()}
   lineRender()}
  function lineRender(){var ln=document.getElementById('csLine');var u=mock&&mock.user||user;
   if(!u){if(ln)ln.hidden=true;return}
-  if(!ln){ln=document.createElement('div');ln.id='csLine';ln.className='cs-line';if(O.lineBottom)ln.style.bottom=O.lineBottom;ln.setAttribute('role','status');ln.setAttribute('aria-live','polite');document.body.appendChild(ln)}
+  if(!ln){ln=document.createElement('div');ln.id='csLine';ln.className='cs-line';if(O.lineBottom)ln.style.bottom=O.lineBottom;
+  if(O.lineFlow){ln.classList.add('flow');var anc=O.lineFlow();if(anc&&anc.parentNode)anc.parentNode.insertBefore(ln,anc.nextSibling);ln.setAttribute('role','status');ln.setAttribute('aria-live','polite')}else{ln.setAttribute('role','status');ln.setAttribute('aria-live','polite');document.body.appendChild(ln)}}
   var cls='',tx='';
   if(mock&&mock.line){cls=mock.line[0];tx=mock.line[1]}
   else if(!online||err){cls='warn';tx='⚠ 연결 안 됨 · 이 기기에 보관 중'}
   else if(pendN>0||!cloud){cls='wait';tx='● 올릴 기록 '+pendN+'개'}
   else{var last=ls.get(K('last'));var tm=last?new Date(last).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):'';tx='✓ '+(tm?tm+' ':'')+'동기화됨'}
-  ln.className='cs-line'+(cls?' '+cls:'');if(ln.textContent!==tx)ln.textContent=tx;ln.hidden=false}
+  ln.className='cs-line'+(O.lineFlow?' flow':'')+(cls?' '+cls:'');if(ln.textContent!==tx)ln.textContent=tx;ln.hidden=false}
  /* v21: 앱을 닫거나 다른 앱으로 넘어갈 때 바로 올리기 */
  function flush(){if(!user||mock)return;clearTimeout(timer);sync()}
 /* 이 기기 기록을 다 지울 때: 클라우드는 그대로 두고 이 기기만 로그아웃 */
@@ -161,7 +162,7 @@ function css(){if(document.getElementById('csStyle'))return;var t=O.theme||{};va
  +'.cs .cs-opt input{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;border-radius:15px;background:var(--cs-off);position:relative;margin:0;border:0;cursor:pointer}.cs .cs-opt input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}.cs .cs-opt input:checked{background:var(--cs-on)}.cs .cs-opt input:checked::after{transform:translateX(20px)}'
  +'.cs-bar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:#1f2633;color:#fff;font-size:14px;box-shadow:0 6px 20px #0005}.cs-bar button{min-height:36px;padding:0 12px;border-radius:8px;border:0;background:#5b8cff;color:#fff;font:inherit;font-weight:600}'
  +'.cs.cs-compact{display:block;background:none;border:0;margin:0}.cs.cs-compact>summary{padding:0;min-height:24px;white-space:nowrap;font-size:12px;font-weight:400;color:var(--cs-sub);gap:6px;justify-content:flex-start}.cs.cs-compact>summary>span:first-child{text-decoration:underline}.cs.cs-compact .cs-pill{padding:1px 7px;font-size:11px}'
- +'.cs-line{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));z-index:6;text-align:center;font:500 12px/1.4 system-ui,-apple-system,sans-serif;color:#8B95A8;pointer-events:none;padding:2px 8px}.cs-line.wait,.cs-line.warn{color:#E0A030}.cs-line[hidden]{display:none}'
+ +'.cs-line{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));z-index:6;text-align:center;font:500 12px/1.4 system-ui,-apple-system,sans-serif;color:#8B95A8;pointer-events:none;padding:2px 8px}.cs-line.wait,.cs-line.warn{color:#E0A030}.cs-line[hidden]{display:none}.cs-line.flow{position:static;padding:8px 8px 2px}'
   +'.cs.cs-compact .cs-b{position:fixed;left:12px;right:12px;top:100px;z-index:60;max-width:420px;top:128px;background:var(--cs-bg);border:1px solid var(--cs-line);border-radius:12px;padding:14px;box-shadow:0 0 0 1px #1b19140f,0 8px 24px #1b19141f}';
  document.head.appendChild(s)}
 
